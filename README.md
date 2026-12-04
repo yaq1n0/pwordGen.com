@@ -75,29 +75,19 @@ The project includes comprehensive tests covering:
 
 ### Deployment
 
-This project uses a two-stage GitHub Actions CI/CD pipeline:
+The site is served as static assets by a Cloudflare Worker (`pwordgen`), configured in `wrangler.jsonc`. The Worker serves the Vite build output in `dist/`.
 
-#### 1. CI Workflow (`.github/workflows/ci.yml`)
+- **CI** (`.github/workflows/ci.yml`) runs type checking, tests, ESLint and Prettier on every push and pull request to `main`.
+- **Production**: Cloudflare Workers Builds builds and deploys the site on every push to `main`.
+- **Previews**: pushes to other branches (including pull request branches) get a preview URL from Workers Builds.
 
-Runs on every push and pull request to `main`:
+`pwordgen.com` and `www.pwordgen.com` are attached to the Worker as custom domains; `www` redirects to the main domain.
 
-- Type checking with TypeScript
-- Code linting with ESLint
-- Code formatting check with Prettier
-- Unit tests with Vitest
+**Manual fallback** (needs Cloudflare credentials, e.g. `npx wrangler login`):
 
-#### 2. Publish Workflow (`.github/workflows/publish.yml`)
-
-Runs automatically after CI completes successfully on `main`:
-
-- Builds the production bundle
-- Deploys to GitHub Pages
-
-**To deploy:**
-
-1. Push changes to `main` branch
-2. CI workflow runs quality checks
-3. If CI passes, publish workflow automatically deploys to GitHub Pages
+```bash
+npm run deploy
+```
 
 ### Security
 
